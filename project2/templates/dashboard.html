@@ -153,12 +153,36 @@
 <script>
   window.SV_SIGNS_PAYLOAD = {{ signs_payload | tojson }};
   window.SV_IS_AUTHENTICATED = {{ 'true' if current_user else 'false' }};
+  window.SV_USER_SETTINGS = {{ {
+    "preferred_voice": current_user.preferred_voice if current_user else "",
+    "speech_rate": current_user.speech_rate if current_user else 1.0,
+    "speech_pitch": current_user.speech_pitch if current_user else 1.0,
+    "auto_speak": current_user.auto_speak if current_user else True
+  } | tojson }};
 </script>
 <script>
   document.addEventListener("DOMContentLoaded", async () => {
     const t = (k) => (window.SVI18n ? window.SVI18n.t(k) : k);
     const payload = window.SV_SIGNS_PAYLOAD || { alphabets: [], numbers: [], words: [] };
     const isAuth = window.SV_IS_AUTHENTICATED;
+    const userSettings = window.SV_USER_SETTINGS || {};
+
+    if (isAuth) {
+      const voiceSelect = document.getElementById("dashVoiceSelect");
+      const voiceRate = document.getElementById("dashVoiceRate");
+      const rateLabel = document.getElementById("dashRateLabel");
+      const preferredVoice = userSettings.preferred_voice || "";
+      const speechRate = Number(userSettings.speech_rate) || 1.0;
+
+      if (voiceSelect) voiceSelect.value = preferredVoice;
+      if (voiceRate) voiceRate.value = speechRate;
+      if (rateLabel) rateLabel.textContent = `${speechRate.toFixed(1)}x`;
+
+      window.SVVoiceAssistant.selectedVoiceName = preferredVoice;
+      window.SVVoiceAssistant.rate = speechRate;
+      window.SVVoiceAssistant.pitch = Number(userSettings.speech_pitch) || 1.0;
+      document.getElementById("dashAutoSpeak").checked = Boolean(userSettings.auto_speak);
+    }
 
     document.getElementById("logoutBtn")?.addEventListener("click", async () => {
       await fetch("/api/auth/logout", { method: "POST" });

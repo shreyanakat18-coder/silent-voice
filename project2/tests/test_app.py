@@ -94,6 +94,11 @@ class SilentVoiceTestCase(unittest.TestCase):
         self.assertEqual(reg.status_code, 201)
         self.assertEqual(reg.get_json()["user"]["full_name"], "Maya Lin")
 
+        dashboard = self.client.get("/dashboard").get_data(as_text=True)
+        self.assertIn("window.SV_IS_AUTHENTICATED = true", dashboard)
+        self.assertIn("window.SV_USER_SETTINGS =", dashboard)
+        self.assertIn('"speech_rate": 1.0', dashboard)
+
         # Duplicate registration fails with 409
         dup = self.client.post(
             "/api/auth/register",
