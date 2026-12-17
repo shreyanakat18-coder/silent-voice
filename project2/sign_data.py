@@ -208,7 +208,7 @@ BEGINNER_LESSONS = [
         "title": "Urgent & Daily Needs",
         "level": "Level 2 · Practical",
         "description": "Communicate needs quickly in public spaces, cafes, or emergencies.",
-        "signs": ["HELP", "WATER", "FOOD", "GOOD", "STOP", "LOVE"],
+        "signs": ["HELP", "WATER", "FOOD", "GOOD", "STOP", "LOVE","run"],
     },
 ]
 
